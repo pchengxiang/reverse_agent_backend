@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LSP Debug Demo</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    pre { background:#f0f0f0; padding:1rem; overflow:auto; }
+  </style>
+</head>
+<body>
+  <h1>LSP ↔ Phoenix Demo</h1>
+  <button id="connect">Connect &amp; Initialize LSP</button>
+  <pre id="log"></pre>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const log = (msg) => { logEl.textContent += msg + "\n"; };
+
+    document.getElementById('connect').onclick = () => {
+      const socket = new WebSocket('ws://localhost:4000/socket/websocket?vsn=2.0.0');
+      let joinRef = 1;
+      let msgRef = 1;
+
+      socket.onopen = () => {
+        log('WebSocket opened');
+        // Join lsp:session channel
+        const joinMsg = [joinRef++, null, 'lsp:session', 'phx_join', {}];
+        socket.send(JSON.stringify(joinMsg));
+        log('Channel join sent');
+      };
+
+      socket.onmessage = (event) => {
+        const [ref, _, topic, eventName, payload] = JSON.parse(event.data);
+        if (eventName === 'phx_reply' && payload.status === 'ok') {
+          log('Channel joined – sending initialize request');
+          // Send a minimal LSP initialize request
+          const init = {
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'initialize',
+            params: { capabilities: {} }
+          };
+          const reqMsg = [msgRef++, null, 'lsp:session', 'lsp:request', init];
+          socket.send(JSON.stringify(reqMsg));
+        } else if (eventName === 'lsp:response') {
+          log('LSP response:');
+          log(JSON.stringify(payload, null, 2));
+        } else {
+          // other events (e.g., phx_error)
+          log(`Other event ${eventName}: ${JSON.stringify(payload)}`);
+        }
+      };
+
+      socket.onerror = (e) => log('WebSocket error: ' + e);
+      socket.onclose = () => log('WebSocket closed');
+    };
+  </script>
+</body>
+</html>
