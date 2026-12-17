@@ -20,6 +20,13 @@ defmodule ReverseAgentBackendWeb.Endpoint do
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]
 
+  socket "/terminal", ReverseAgentBackendWeb.TerminalSocket,
+    websocket: [
+      connect_info: [:peer_data],
+      check_origin: ["//localhost", "//127.0.0.1", "//[::1]"]
+    ],
+    longpoll: false
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

@@ -9,8 +9,10 @@ defmodule ReverseAgentBackend.Application do
   def start(_type, _args) do
     children = [
       ReverseAgentBackendWeb.Telemetry,
-      {DNSCluster, query: Application.get_env(:reverse_agent_backend, :dns_cluster_query) || :ignore},
+      {DNSCluster,
+       query: Application.get_env(:reverse_agent_backend, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: ReverseAgentBackend.PubSub},
+      ReverseAgentBackend.AgentFiles,
       # Start a worker by calling: ReverseAgentBackend.Worker.start_link(arg)
       # {ReverseAgentBackend.Worker, arg},
       # Start to serve requests, typically the last entry

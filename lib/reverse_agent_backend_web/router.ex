@@ -5,13 +5,30 @@ defmodule ReverseAgentBackendWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :agent_access do
+    plug ReverseAgentBackendWeb.LocalAgentAccess
+    plug :fetch_session
+    plug :protect_from_forgery
+  end
+
+  scope "/api/agent", ReverseAgentBackendWeb do
+    pipe_through :agent_access
+    get "/session", AgentFilesController, :session, log: false
+    post "/open", AgentFilesController, :open, log: false
+    post "/close", AgentFilesController, :close, log: false
+    post "/desk", AgentFilesController, :desk, log: false
+    post "/tool", AgentFilesController, :tool, log: false
+  end
+
+  scope "/", ReverseAgentBackendWeb do
+    get "/", FrontendController, :index
+  end
+
   scope "/api", ReverseAgentBackendWeb do
     pipe_through :api
 
-    get("/health",HealthController, :index)
+    get("/health", HealthController, :index)
   end
-
-
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:reverse_agent_backend, :dev_routes) do

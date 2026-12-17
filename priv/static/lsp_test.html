@@ -18,7 +18,7 @@
     const log = (msg) => { logEl.textContent += msg + "\n"; };
 
     document.getElementById('connect').onclick = () => {
-      const socket = new WebSocket('ws://localhost:4000/socket/websocket?vsn=2.0.0');
+      const socket = new WebSocket('ws://localhost:7000/socket/websocket?vsn=2.0.0');
       let joinRef = 1;
       let msgRef = 1;
 
